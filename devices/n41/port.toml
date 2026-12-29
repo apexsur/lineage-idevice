@@ -29,7 +29,7 @@ options = "n41.dir=/android firmware_class.path=/vendor/firmware androidboot.har
 [features]
 display = "working"
 touch = "working"
-gpu = "partly"          # apps draw on the GPU; dark blocks flash during animations
+gpu = "working"
 buttons = "working"
 backlight = "working"
 wifi = "working"
