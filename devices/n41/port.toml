@@ -17,6 +17,7 @@ images = "stage-images"             # release with system.img.zst and vendor.img
 [boot]
 kernel = "zImage"
 dtb = "n41.dtb"
+tree = "s5l8950x-n41.dtb"          # what Orchard calls the device tree (devices/n41/device.toml there)
 initramfs = "initramfs.cpio"
 architecture = "arm"
 needs = ["lib/firmware/apple/sgx543-n4?/gl-event.pds"] # files Orchard's installer has to have put there
