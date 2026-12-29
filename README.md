@@ -28,7 +28,7 @@ The 64-bit version is one system for two kernels: 4 KB memory pages up to the A8
 
 **[Download Install Android for Mac](https://github.com/apexsur/lineage-idevice-app/releases/latest/download/Install-Android-macOS.zip)**
 
-**The Android image isn't published yet**, so the app has nothing to install for now.
+The app downloads the newest [Android image](https://github.com/apexsur/lineage-idevice/releases/latest) by itself, about 480 MB.
 
 ### Before you start
 
