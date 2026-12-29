@@ -17,7 +17,7 @@ import tomllib
 import urllib.request
 
 HERE = Path(__file__).resolve().parent.parent
-CACHE = Path(os.environ.get('LINEAGE_ORCHARD_CACHE') or Path.home() / '.cache/lineage-orchard')
+CACHE = Path(os.environ.get('LINEAGE_IDEVICE_CACHE') or Path.home() / '.cache/lineage-idevice')
 IMAGES = ('system.img.zst', 'vendor.img.zst')
 
 
@@ -38,7 +38,7 @@ def sha256(path):
 
 
 def get(url):
-    headers = {'User-Agent': 'lineage-orchard'}
+    headers = {'User-Agent': 'lineage-idevice'}
     if url.startswith('https://api.github.com/') and os.environ.get('GH_TOKEN'):
         headers['Authorization'] = 'Bearer ' + os.environ['GH_TOKEN']
     return urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60)

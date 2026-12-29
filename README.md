@@ -1,4 +1,4 @@
-# lineage-orchard
+# lineage-idevice
 
 Android (LineageOS) on iPhones and iPads, beside iOS. The kernel, the drivers and the installer it builds
 on come from [Orchard Linux](https://orchardlinux.org/); this project adds the Android side for each device.

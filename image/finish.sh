@@ -46,7 +46,7 @@ flat() {
     { s = $0; n = length(s); i = 1; val("") }' "$1"
 }
 tab=$(printf '\t')
-facts=$R/run/lineage-orchard-plan
+facts=$R/run/lineage-idevice-plan
 sed '/"map"/s/"map": *{[^}]*}/"map": null/' "$plan" > "$facts.json"   # block numbers, long and not ours
 flat "$facts.json" > "$facts" || die plan-invalid "The install plan can't be read"
 get() { sed -n "s/^$1$tab//p" "$facts" | head -n 1; }
@@ -67,7 +67,7 @@ if [ -n "$bundle" ] && [ "$bundle" != null ]; then
     checked "$bundle" "$(get firmware.bytes)" "$(get firmware.sha256)" || die firmware-mismatch "The firmware differs from the plan"
     ! tar tzf "$bundle" | grep -v '^mixin\.json$' | grep -qv '^lib/firmware/[^/]' || die unsafe-archive "The firmware holds other files"
     ! tar tzf "$bundle" | grep -q '\.\.' || die unsafe-archive "The firmware holds other files"
-    work=$R/run/lineage-orchard-firmware; mkdir -p "$work" "$R/usr/lib/firmware"
+    work=$R/run/lineage-idevice-firmware; mkdir -p "$work" "$R/usr/lib/firmware"
     tar xzf "$bundle" -C "$work"
     ! find "$work" ! -type f ! -type d | grep -q . || die unsafe-archive "The firmware holds other files"
     find "$work" -type f -exec chmod 0644 {} +
