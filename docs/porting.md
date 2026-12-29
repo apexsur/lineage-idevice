@@ -15,10 +15,11 @@ What the iPhone 5 port took, in the order it worked. Its source is
 | Device | Aim for | Why |
 |---|---|---|
 | A5 to A6X (32-bit) | LineageOS 19.1, Android 12L | runs on the iPhone 5; its GPUs only do OpenGL ES 2.0 |
-| A7, A8, A8X | whatever has a 64-bit build and fits in memory | normal 4 KB pages |
-| A9 and later | Android 15 or later | Orchard's kernel uses 16 KB pages |
+| A7 and later (64-bit) | LineageOS 24.0, Android 17 | one system for both kernels: 4 KB pages up to the A8X, 16 KB pages from the A9 on |
 
-With 1 GB of memory or less, use Android Go's settings.
+With 1 GB of memory or less, use Android Go's settings. Android 17 has not been tried on an Apple device yet,
+and 1 GB (A7, A8) may turn out too little for it. LineageOS 22.2 (Android 15) is the next to try then: the
+oldest that knows both page sizes.
 
 ## 2. Kernel
 

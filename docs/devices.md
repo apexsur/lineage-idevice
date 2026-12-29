@@ -38,7 +38,7 @@ Android 12L is the version to aim for: the newest one the iPhone 5 port has been
 
 ## 64-bit, 4 KB pages: A7, A8, A8X
 
-Any 64-bit Android can use these pages. Nobody has started one here yet: the first port has to build the 64-bit images and a GPU driver for Android. Most of these have 1 GB of memory, so Android Go settings are a must.
+LineageOS 24.0 (Android 17) is the version to aim for; it runs on 4 KB and 16 KB pages alike. Nobody has started a 64-bit port here yet: the first port has to build the 64-bit images and a GPU driver for Android. Most of these have 1 GB of memory, so Android Go settings are a must.
 
 | Device | Board | Chip | Port | Screen | Touch | GPU | Storage | Wi-Fi | Bluetooth | Speaker | Mic | Mobile data | Rotation | Camera | Battery | Sleep |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -64,7 +64,7 @@ Any 64-bit Android can use these pages. Nobody has started one here yet: the fir
 
 ## 64-bit, 16 KB pages: A9 and later
 
-Orchard's kernel for these uses 16 KB memory pages. Android supports that from **version 15** on, and apps with native code have to be built for it, so some older ones won't start. Nobody has started one here yet.
+Orchard's kernel for these uses 16 KB memory pages. LineageOS 24.0 (Android 17) is the version to aim for; Android supports such pages from version 15 on, and apps with native code have to be built for it, so some older ones won't start. Nobody has started one here yet.
 
 | Device | Board | Chip | Port | Screen | Touch | GPU | Storage | Wi-Fi | Bluetooth | Speaker | Mic | Mobile data | Rotation | Camera | Battery | Sleep |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

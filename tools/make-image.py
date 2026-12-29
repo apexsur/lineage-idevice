@@ -3,7 +3,7 @@
 
   tools/make-image.py BOARD FOLDER OUTPUT --busybox FILE [--url URL]
 
-FOLDER is what `tuxidroid.py fetch` made. OUTPUT gets root.blocks.zst, root.map.json,
+FOLDER is what `images.py fetch` made. OUTPUT gets root.blocks.zst, root.map.json,
 release-armv7.toml and index.toml, in the form Orchard's installers read. FILE is a static
 busybox for the device: the one in the initrd of Orchard's platform layer (`--layer` takes it from
 that archive). URL is where the files will be; without it the manifest names the local ones.
@@ -23,7 +23,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
-import tuxidroid  # noqa: E402
+import images  # noqa: E402
 
 BLOCK = 4096
 APPLETS = ('awk basename cat chmod chown cmp cp cut date dd df dirname find grep gzip head ln ls mkdir mount mv od '
@@ -135,7 +135,7 @@ def pack(image, ranges, target):
 
 def receipt(path, url, **more):
     where = f'{url.rstrip("/")}/{path.name}' if url else path.resolve().as_uri()
-    values = {'url': where, 'bytes': path.stat().st_size, 'sha256': tuxidroid.sha256(path), **more}
+    values = {'url': where, 'bytes': path.stat().st_size, 'sha256': images.sha256(path), **more}
     return ''.join(f'{k} = {json.dumps(v)}\n' for k, v in values.items())
 
 
@@ -150,8 +150,8 @@ def main():
     a.add_argument('--url')
     a.add_argument('--build', default='local', help='what the app calls this build')
     o = a.parse_args()
-    p = tuxidroid.port(o.board)
-    tuxidroid.check(o.folder, o.board)
+    p = images.port(o.board)
+    images.check(o.folder, o.board)
     o.output.mkdir(parents=True, exist_ok=True)
     busybox = o.busybox.read_bytes() if o.busybox else busybox_of(o.layer)
     with tempfile.TemporaryDirectory(dir=o.output) as tmp:

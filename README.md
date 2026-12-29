@@ -1,49 +1,39 @@
-# Tuxidroid
+# lineage-orchard
 
-Android on iPhones and iPads, beside iOS.
-
-The name is the recipe: **Tux** (Linux) + **i** (iOS devices) + **droid** (Android). The kernel, the
-drivers and the installer it builds on come from [Orchard Linux](https://orchardlinux.org/); this
-project adds the Android side for each device.
+Android (LineageOS) on iPhones and iPads, beside iOS. The kernel, the drivers and the installer it builds
+on come from [Orchard Linux](https://orchardlinux.org/); this project adds the Android side for each device.
 
 **This is experimental.** Android runs on one device so far, the iPhone 5 (GSM). Don't use it on a
-phone whose data you need. Tuxidroid is independent of Orchard Linux, Apple, Google and LineageOS.
+phone whose data you need. This project is independent of Orchard Linux, Apple, Google and LineageOS.
 
 ## What runs
 
 | Device | System | Works | Doesn't yet |
 |---|---|---|---|
-| iPhone 5 (GSM), `n41` | LineageOS 19.1 (Android 12L, Go settings) | screen, touch, Wi-Fi, Bluetooth, speaker, cameras, rotation | microphone, calls and SMS, deep sleep; the GPU flickers in animations; mobile data needs work by hand |
+| iPhone 5 (GSM), `n41` | LineageOS 19.1 (Android 12L, Go settings) | screen, touch, Wi-Fi, Bluetooth, speaker, cameras, rotation | microphone, calls and SMS, deep sleep; the GPU flickers in animations; mobile data is 3G only |
 
 [What every other device could do](docs/devices.md) lists the theory for every iPhone, iPad and iPod
 touch that Orchard knows. It marks the **good candidates**.
 
+## Android versions
+
+| Devices | Version | State |
+|---|---|---|
+| 32-bit: A5 to A6X | LineageOS 19.1 (Android 12L) | runs on the iPhone 5 (GSM) |
+| 64-bit: A7 and later | LineageOS 24.0 (Android 17) | chosen, not started: no port and no build yet |
+
+The 64-bit version is one system for two kernels: 4 KB memory pages up to the A8X, 16 KB from the A9 on.
+
 ## Install
 
-You need a Mac or Linux computer with Python 3.11 and [Orchard's tool](https://orchardlinux.org/).
+You need a Mac and a device that Orchard can start. The iPhone 5 needs a jailbreak with OpenSSH.
 
-1. Install Orchard Linux on the device with `orchard install`. It makes room beside iOS and fetches
-   the device's own firmware from Apple.
-2. Start it with `orchard launch` and leave the device plugged in.
-3. Add Android:
+1. Get the app, **Install Android**, from the releases, and open it.
+2. Connect the device, unlock it and press **Install**. The app shows what it will erase before it does.
+   iOS stays.
+3. The device restarts into iOS. Unlock it, give it a few minutes, then press **Continue** and **Start**.
 
-   ```sh
-   ./tuxidroid.py install n41
-   ```
-
-   This downloads the newest builds, checks them, asks you once and copies them over. It adds two files
-   for Android and an entry to start it. iOS, Linux and the partitions stay as they are.
-   If your Linux asks for a password, it prints the two commands to finish with.
-4. Restart the device into iOS, then start Android:
-
-   ```sh
-   ./tuxidroid.py start n41
-   ```
-
-The device starts iOS by itself after every restart. A computer starts Android each time.
-
-> **Not tried yet:** this installer has been tested with stand-in files on a computer, not on a phone.
-> The Android on the iPhone 5 was put there by hand, with the same images.
+The device starts iOS by itself after every restart. The app starts Android each time.
 
 ## Bring your device
 

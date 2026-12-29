@@ -27,7 +27,7 @@ The pull request adds the folder:
    python3 -m unittest discover tests
    git clone --depth 1 https://github.com/OrchardLinux/orchard ../orchard
    python3 tools/devices.py ../orchard
-   ./tuxidroid.py fetch BOARD
+   python3 tools/images.py fetch BOARD
    ```
 
 4. Open the pull request. The form asks what you tested.
