@@ -26,8 +26,10 @@ The 64-bit version is one system for two kernels: 4 KB memory pages up to the A8
 
 ## Install
 
-**There is no download yet.** The first public Android image and the app are being prepared; this is how it
-will work. The app's source is in [lineage-idevice-app](https://github.com/apexsur/lineage-idevice-app).
+**[Download Install Android for Mac](https://github.com/apexsur/lineage-idevice-app/releases/latest/download/Install-Android-macOS.zip)**
+
+**The Android image isn't published yet**, so the app has nothing to install for now. The app's source is in
+[lineage-idevice-app](https://github.com/apexsur/lineage-idevice-app).
 
 ### Before you start
 
@@ -36,15 +38,15 @@ You need a Mac (Apple silicon or Intel, macOS 11 or later) and, for now, exactly
 - **iPhone 5 (GSM), 16 GB.** Settings > General > About shows model A1428, A1429 or A1442, but some A1429 phones
   are the other iPhone 5 (`iPhone5,2`), which has no port yet. The app tells them apart. Other storage sizes are untested.
 - **iOS 8.4.1, jailbroken, with OpenSSH** installed from Cydia.
-- **Free space outside iOS.** iOS normally fills the whole storage, and **the app can't shrink it on the iPhone 5
-  yet**: it stops without changing anything. A phone that already has Linux from Orchard has the space; Android then
-  replaces that Linux.
+- **Less than 2.9 GB used by your apps, photos and data in iOS.** iOS fills the whole storage, so the
+  app has iOS shrink its own part to 3 GB, after you agree. A phone that already has Linux from Orchard has the space; Android then replaces that Linux.
 
-Back up the phone first.
+**Back up the phone first.** Shrinking is new on the iPhone 5 (GSM): a small shrink was tested on a real phone, a full one
+was not. If it goes wrong, the phone needs a restore, which may leave you on a newer iOS that this doesn't support.
 
 ### Steps
 
-1. Get the app, **Install Android**, and open it. macOS blocks it the first time, because it isn't signed with
+1. Download and unzip the app, **Install Android**, and open it. macOS blocks it the first time, because it isn't signed with
    an Apple developer account: go to System Settings > Privacy & Security and press **Open Anyway**.
 2. Connect the device, unlock it and press **Install**. The app shows what it will erase before it does.
    iOS stays. **Turn on USB debugging** there if the screen is broken or you develop: your computer can then
