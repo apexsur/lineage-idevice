@@ -56,7 +56,7 @@ grep -qx "architecture arm" "$n"/boot/loader/entries/android-1a2b3c4d-*.conf
 [ "$(stat -c '%u %g %a' "$n/android/data/misc/adb/adb_keys")" = '1000 2000 640' ]
 printf '\n\035\n\026persist.sys.usb.config\022\003adb\n\041\n\034persist.vendor.adb_keep_keys\022\0011' > "$w/want"
 cmp "$w/want" "$n/android/data/property/persistent_properties" || { od -c "$n/android/data/property/persistent_properties"; exit 1; }
-! find "$n/android" "$n/usr" "$n/etc" ! -uid 0 ! -path '*/misc/adb*' | grep .
+if find "$n/android" "$n/usr" "$n/etc" ! -uid 0 ! -path '*/misc/adb*' | grep .; then echo "these belong to another user"; exit 1; fi
 file "$n/android/system.img" "$n/android/vendor.img" | grep -v tmp || :; dumpe2fs -h "$n/android/system.img" >/dev/null 2>&1
 chroot "$n" /usr/bin/busybox sh -n /usr/bin/init    # only read: a chroot could restart this computer
 umount "$n/boot" "$n/run/orchard" "$n/run" "$n/dev" "$n/sys" "$n/proc" "$n"

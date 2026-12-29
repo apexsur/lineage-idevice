@@ -1,4 +1,5 @@
 #!/usr/bin/busybox sh
+# shellcheck shell=dash
 # Runs once, right after the install, in place of a Linux's init: Android needs its own kernel,
 # which the phone can only start from iOS. Shows up on USB for a moment (the installer waits for
 # that), then restarts into iOS. The app's Start takes it from there.

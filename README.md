@@ -10,7 +10,7 @@ phone whose data you need. This project is independent of Orchard Linux, Apple, 
 
 | Device | System | Works | Doesn't yet |
 |---|---|---|---|
-| iPhone 5 (GSM), `n41` | LineageOS 19.1 (Android 12L, Go settings) | screen, touch, Wi-Fi, Bluetooth, speaker, cameras, rotation | microphone, calls and SMS, deep sleep; mobile data is 3G only |
+| iPhone 5 (GSM), `n41` | LineageOS 19.1 (Android 12L, Go settings) | screen, touch, Wi-Fi, Bluetooth, speaker, cameras, rotation, mobile data over 3G | microphone, calls, SMS, deep sleep (with the screen off it stays awake); LTE is untested |
 
 [What every other device could do](docs/devices.md) lists the theory for every iPhone, iPad and iPod
 touch that Orchard knows. It marks the **good candidates**.

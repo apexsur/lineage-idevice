@@ -1,4 +1,5 @@
 #!/usr/bin/busybox sh
+# shellcheck shell=dash
 # The last step of an install, on the device. Orchard's install system writes our disk image,
 # mounts it and runs `python3 /run/orchard/install_device.py finish PLAN` inside it. That is for a
 # Linux; Android has no Python, no account and brings its own kernel, so this file is what the
