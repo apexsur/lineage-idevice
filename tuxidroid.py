@@ -6,6 +6,8 @@
   tuxidroid.py install BOARD        put it on the device, which has to be running Orchard Linux
   tuxidroid.py start BOARD          start Android on it
 
+What follows "--" goes to Orchard's tool, such as: start n41 -- --ios-key FILE
+
 Needs Python 3.11 and Orchard's tool (https://orchardlinux.org/).
 """
 import argparse
@@ -139,16 +141,17 @@ def install(board, image, yes):
         print(f'Copying {n}', flush=True)
         if orchard(board, 'push', str(folder / n), f'{REMOTE}/{n}').returncode:
             sys.exit(f'Copying {n} failed. Run this again.')
-    # sudo without a password, or say what to type: a password belongs on the device only
-    command = ('sh', f'{REMOTE}/install.sh', REMOTE)
-    if orchard(board, 'exec', '--', 'sudo', '-n', *command).returncode:
-        sys.exit('That did not work. If it was about a password, finish on the device:\n'
-                 f'  orchard shell --device {board}\n  sudo {" ".join(command)}')
+    # sudo or doas without a password, or say what to type: a password belongs on the device only
+    has_sudo = orchard(board, 'exec', '--', 'test', '-x', '/usr/bin/sudo').returncode == 0
+    command = ['sudo' if has_sudo else 'doas', 'sh', f'{REMOTE}/install.sh', REMOTE]
+    if orchard(board, 'exec', '--', command[0], '-n', *command[1:]).returncode:
+        sys.exit('The files are on the device. If it only asked for a password, finish there:\n'
+                 f'  orchard shell --device {board}\n  {" ".join(command)}')
     print(f'Done. The copied files are still in {REMOTE} on the device.\n'
           f'Now run: ./tuxidroid.py start {board}')
 
 
-def start(board):
+def start(board, extra):
     """m1n1's boot manager takes the entry's name; the Linux on the device knows it."""
     port(board)
     r = orchard(board, 'exec', '--', 'cat', '/android/entry', text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -162,7 +165,7 @@ def start(board):
                  '(`orchard launch`) and run this again.')
     if r.returncode == 0:
         sys.exit('Orchard Linux is running. Restart the device into iOS, then run this again.')
-    sys.exit(orchard(board, 'launch', '--entry', entry).returncode)
+    sys.exit(orchard(board, 'launch', '--entry', entry, *extra).returncode)
 
 
 def main():
@@ -177,7 +180,12 @@ def main():
         if name == 'install':
             c.add_argument('--image', help='an image made or downloaded before')
             c.add_argument('--yes', action='store_true', help='do not ask')
-    o = a.parse_args()
+    argv, extra = sys.argv[1:], []
+    if '--' in argv:
+        argv, extra = argv[:argv.index('--')], argv[argv.index('--') + 1:]
+    o = a.parse_args(argv)
+    if extra and o.do != 'start':
+        a.error('only "start" takes options for Orchard\'s tool')
     if o.do == 'list':
         for board, p in ports().items():
             print(f'{board:8}{p["name"]:24}{p["system"]} {p["version"]:8}{p["status"]}')
@@ -186,7 +194,7 @@ def main():
     elif o.do == 'install':
         install(o.board, o.image, o.yes)
     else:
-        start(o.board)
+        start(o.board, extra)
 
 
 if __name__ == '__main__':

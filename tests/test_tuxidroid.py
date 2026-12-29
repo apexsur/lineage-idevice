@@ -1,4 +1,5 @@
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -61,8 +62,8 @@ class Install(unittest.TestCase):
         names = ['system.img.zst', 'vendor.img.zst', 'zImage', 'n41.dtb', 'initramfs.cpio', 'image.conf']
         (self.image / 'SHA256SUMS').write_text(''.join(f'{hashlib.sha256((self.image / n).read_bytes()).hexdigest()}  {n}\n' for n in names))
 
-    def run_it(self):
-        return subprocess.run(['sh', str(HERE / 'installer/install.sh'), str(self.image)], env={'ROOT': str(self.root), 'PATH': __import__('os').environ['PATH']},
+    def run_it(self, path=os.environ['PATH']):
+        return subprocess.run(['/bin/sh', str(HERE / 'installer/install.sh'), str(self.image)], env={'ROOT': str(self.root), 'PATH': path},
                               capture_output=True, text=True)
 
     def refused(self, why):
@@ -83,6 +84,22 @@ class Install(unittest.TestCase):
             if line.split()[0] in ('linux', 'initrd', 'devicetree'):
                 self.assertTrue((self.root / 'boot' / line.split()[1].lstrip('/')).is_file(), line)
         self.assertEqual((self.root / 'boot/loader/entries/arch.conf').read_text(), 'linux\n')
+
+    @unittest.skipUnless(sys.version_info >= (3, 14), 'needs Python 3.14')
+    def test_unpacks_without_the_zstd_command(self):
+        """As on Orchard's Alpine. The image has a hole, and ends in one."""
+        whole = b'a' * 5000 + bytes(3 << 20) + b'b' * 77 + bytes(2 << 20)
+        (self.image / 'system.img.zst').write_bytes(subprocess.run(['zstd', '-c'], input=whole, capture_output=True, check=True).stdout)
+        sums = self.image / 'SHA256SUMS'
+        sums.write_text(''.join(f'{tuxidroid.sha256(self.image / n)}  {n}\n' for n in [x.split()[1] for x in sums.read_text().splitlines()]))
+        tools = self.root / 'tools'
+        tools.mkdir()
+        for n in ('sh', 'sed', 'tr', 'grep', 'sha256sum', 'df', 'awk', 'ls', 'mkdir', 'cat', 'cp', 'mv', 'sync'):
+            (tools / n).symlink_to(shutil.which(n))
+        (tools / 'python3').symlink_to(sys.executable)
+        r = self.run_it(str(tools))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual((self.root / 'android/system.img').read_bytes(), whole)
 
     def test_update_keeps_the_data(self):
         self.run_it()

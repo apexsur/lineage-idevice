@@ -18,7 +18,19 @@ get() { sed -n "s/^$1=//p" "$from/image.conf"; }
 board=$(get board); version=$(get version)
 # The device tree names the board, so an image for another device stops here
 tr '\0' '\n' < "$R/proc/device-tree/compatible" | grep -qx "apple,${board}ap" || die "This image is for the $board, not for this device."
-command -v zstd >/dev/null || die "zstd is not installed on this Linux."
+# unpack FILE NEW: leaves holes where there are only zeros. Orchard's Alpine has no zstd, but Python 3.14
+if command -v zstd >/dev/null; then
+    unpack() { zstd -dqf --sparse "$1" -o "$2"; }
+elif python3 -c 'import compression.zstd' 2>/dev/null; then
+    unpack() { python3 -c 'import sys
+from compression import zstd
+with zstd.open(sys.argv[1]) as i, open(sys.argv[2], "wb") as o:
+    while b := i.read(1 << 20):
+        o.write(b) if b.count(0) != len(b) else o.seek(len(b), 1)
+    o.truncate()' "$1" "$2"; }
+else
+    die "This Linux can't unpack zstd files. Install zstd on it first."
+fi
 (cd "$from" && sha256sum -c SHA256SUMS >/dev/null) || die "The files are damaged."
 get needs > "$from/needs"
 while read -r f; do
@@ -33,7 +45,7 @@ entries=$R/boot/loader/entries; files=$R/boot/$token/$version; android=$R/androi
 mkdir -p "$android" "$files" "$entries"
 for i in system vendor; do
     echo "Writing $i (slow, leave the device plugged in)"
-    zstd -dqf --sparse "$from/$i.img.zst" -o "$android/$i.img.new"
+    unpack "$from/$i.img.zst" "$android/$i.img.new"
 done
 cp "$from/$(get kernel)" "$files/linux.new"
 cp "$from/$(get dtb)" "$files/board.dtb.new"

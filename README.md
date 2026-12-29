@@ -33,6 +33,7 @@ You need a Mac or Linux computer with Python 3.11 and [Orchard's tool](https://o
 
    This downloads the newest builds, checks them, asks you once and copies them over. It adds two files
    for Android and an entry to start it. iOS, Linux and the partitions stay as they are.
+   If your Linux asks for a password, it prints the two commands to finish with.
 4. Restart the device into iOS, then start Android:
 
    ```sh
