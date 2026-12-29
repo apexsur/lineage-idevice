@@ -29,13 +29,28 @@ The 64-bit version is one system for two kernels: 4 KB memory pages up to the A8
 **There is no download yet.** The first public Android image and the app are being prepared; this is how it
 will work. The app's source is in [lineage-idevice-app](https://github.com/apexsur/lineage-idevice-app).
 
-You need a Mac and a device that Orchard can start. The iPhone 5 needs a jailbreak with OpenSSH.
+### Before you start
 
-1. Get the app, **Install Android**, from the releases, and open it.
+You need a Mac (Apple silicon or Intel, macOS 11 or later) and, for now, exactly this phone:
+
+- **iPhone 5 (GSM), 16 GB.** Settings > General > About shows model A1428, A1429 or A1442, but some A1429 phones
+  are the other iPhone 5 (`iPhone5,2`), which has no port yet. The app tells them apart. Other storage sizes are untested.
+- **iOS 8.4.1, jailbroken, with OpenSSH** installed from Cydia.
+- **Free space outside iOS.** iOS normally fills the whole storage, and **the app can't shrink it on the iPhone 5
+  yet**: it stops without changing anything. A phone that already has Linux from Orchard has the space; Android then
+  replaces that Linux.
+
+Back up the phone first.
+
+### Steps
+
+1. Get the app, **Install Android**, and open it. macOS blocks it the first time, because it isn't signed with
+   an Apple developer account: go to System Settings > Privacy & Security and press **Open Anyway**.
 2. Connect the device, unlock it and press **Install**. The app shows what it will erase before it does.
    iOS stays. **Turn on USB debugging** there if the screen is broken or you develop: your computer can then
    see and control Android without a question on the phone.
 3. The device restarts into iOS. Unlock it, give it a few minutes, then press **Continue** and **Start**.
+   The first start of Android takes several minutes.
 
 The device starts iOS by itself after every restart. The app starts Android each time.
 
