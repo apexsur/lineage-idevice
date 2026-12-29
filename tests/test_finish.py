@@ -55,7 +55,7 @@ class Finish(unittest.TestCase):
                              'sha256': hashlib.sha256(self.firmware).hexdigest()},
                 'entry': {'id': 'android', 'title': 'Android \"12L\"', 'options': 'n41.dir=/android a=1', 'devicetree': 'x-n41.dtb'}}
         for key, value in change.items():
-            plan[key] = {**plan[key], **value}
+            plan[key] = {**plan.get(key, {}), **value}
         (r / 'run/orchard/plan.json').write_text(json.dumps(plan, indent=indent))
         done = subprocess.run([*SHELL, str(HERE / 'image/finish.sh'), 'install_device.py', 'finish', str(r / 'run/orchard/plan.json')],
                               env={**os.environ, 'ROOT': str(r)}, capture_output=True, text=True)
@@ -81,10 +81,34 @@ class Finish(unittest.TestCase):
         modem = r / 'android/data/vendor/modem/a.mbn'
         self.assertEqual((modem.read_bytes(), modem.stat().st_mode & 0o777, modem.parent.stat().st_mode & 0o777), (b'modem', 0o600, 0o700))
         self.assertFalse((r / 'usr/lib/firmware/own').exists())
+        self.assertEqual(self.properties(), {'persist.sys.usb.config': 'none'})
+        self.assertFalse((r / 'android/data/misc/adb').exists())
         self.assertEqual((cal.read_bytes(), cal.stat().st_mode & 0o777, wifi.stat().st_mode & 0o777), (b'secret', 0o600, 0o644))
         # The replaced system's files go; those of a partition that stays do not
         self.assertFalse((r / 'boot/loader/entries/old.conf').exists() or (r / 'boot/old').exists())
         self.assertTrue((r / 'boot/loader/entries/ios.conf').exists() and (r / 'boot/ios/linux').exists())
+
+    def properties(self):
+        data, found = (self.root / 'android/data/property/persistent_properties').read_bytes(), {}
+        while data:
+            self.assertEqual((data[0], data[2]), (10, 10))
+            record, data = data[2:2 + data[1]], data[2 + data[1]:]
+            name, rest = record[2:2 + record[1]], record[2 + record[1]:]
+            self.assertEqual((rest[0], rest[1]), (18, len(rest) - 2))
+            found[name.decode()] = rest[2:].decode()
+        return found
+
+    @unittest.skipUnless(SCRIPT, 'ORCHARD_BOOT_ENTRIES is not set')
+    def test_usb_debugging_trusts_the_computer_that_installs(self):
+        shutil.copy(SCRIPT, self.root / 'run/orchard/boot-entries')
+        code, events = self.finish(usb_debugging={'key': 'QAAAAc+/=='})
+        self.assertEqual(code, 0, (events, self.log))
+        self.assertEqual(self.properties(), {'persist.sys.usb.config': 'adb', 'persist.vendor.adb_keep_keys': '1'})
+        keys = self.root / 'android/data/misc/adb/adb_keys'
+        self.assertEqual((keys.read_text(), keys.stat().st_mode & 0o777), ('QAAAAc+/== lineage-idevice\n', 0o640))
+
+    def test_a_strange_debugging_key_is_refused(self):
+        self.refused('plan-invalid', usb_debugging={'key': 'x y'})
 
     def refused(self, code, **change):
         status, events = self.finish(**change)

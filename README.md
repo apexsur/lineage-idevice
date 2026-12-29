@@ -26,11 +26,15 @@ The 64-bit version is one system for two kernels: 4 KB memory pages up to the A8
 
 ## Install
 
+**There is no download yet.** The first public Android image and the app are being prepared; this is how it
+will work. The app's source is in [lineage-idevice-app](https://github.com/apexsur/lineage-idevice-app).
+
 You need a Mac and a device that Orchard can start. The iPhone 5 needs a jailbreak with OpenSSH.
 
 1. Get the app, **Install Android**, from the releases, and open it.
 2. Connect the device, unlock it and press **Install**. The app shows what it will erase before it does.
-   iOS stays.
+   iOS stays. **Turn on USB debugging** there if the screen is broken or you develop: your computer can then
+   see and control Android without a question on the phone.
 3. The device restarts into iOS. Unlock it, give it a few minutes, then press **Continue** and **Start**.
 
 The device starts iOS by itself after every restart. The app starts Android each time.

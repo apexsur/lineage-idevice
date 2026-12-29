@@ -89,6 +89,25 @@ if [ -n "$bundle" ] && [ "$bundle" != null ]; then
     done_step firmware
 fi
 
+# USB debugging, as chosen in the app. Android builds like ours turn it on unless told not to, so
+# "off" is written too. With it on, the computer that installs is trusted without a question on the
+# phone (its screen may be broken); any other computer still has to ask.
+prop() { # NAME VALUE: a record of Android's persistent_properties (protobuf)
+    printf "\\n\\$(printf %o $((${#1} + ${#2} + 4)))\\n\\$(printf %o ${#1})%s\\022\\$(printf %o ${#2})%s" "$1" "$2"
+}
+data=$R/android/data; key=$(get usb_debugging.key)
+case $key in *[!A-Za-z0-9+/=]*) die plan-invalid "The computer's debugging key can't be read" ;; esac
+mkdir -p "$data/property"; chmod 0771 "$data"; chmod 0700 "$data/property"
+if [ -n "$key" ]; then
+    mkdir -p "$data/misc/adb"; chmod 0771 "$data/misc"; chmod 0750 "$data/misc/adb"
+    echo "$key lineage-idevice" > "$data/misc/adb/adb_keys"; chmod 0640 "$data/misc/adb/adb_keys"
+    [ -n "$R" ] || chown -R 1000:2000 "$data/misc/adb"      # system, shell
+    { prop persist.sys.usb.config adb; prop persist.vendor.adb_keep_keys 1; } > "$data/property/persistent_properties"
+else
+    prop persist.sys.usb.config none > "$data/property/persistent_properties"
+fi
+chmod 0600 "$data/property/persistent_properties"
+
 # Entries of roots that are no longer on the disk
 entries=$R/boot/loader/entries
 mkdir -p "$entries"
