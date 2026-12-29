@@ -1,0 +1,20 @@
+name: Install image
+# Puts a port's newest builds together as one release that `install --image` takes
+on:
+  workflow_dispatch:
+    inputs:
+      board: {description: "board with a port, such as n41", required: true}
+permissions: {contents: write}
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env: {BOARD: "${{ inputs.board }}", GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover tests
+      - run: ./tuxidroid.py fetch "$BOARD" --output image
+      - run: |
+          tag="$BOARD-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" image/* --prerelease --title "Android for $BOARD, $(date -u +%F)" \
+            --notes "Made from the newest builds of the port. Put all files into one folder, then: \`./tuxidroid.py install $BOARD --image FOLDER\`"
