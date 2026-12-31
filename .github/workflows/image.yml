@@ -19,10 +19,11 @@ jobs:
           mkdir orchard
           gh release download --repo OrchardLinux/orchard --dir orchard --pattern 'install-tools-armv7.tar.gz' --pattern 'platform-apple-armv7.tar.gz'
           python3 tools/images.py fetch "$BOARD" --output builds
-          echo "tag=$BOARD-v$(date -u +%Y%m%d.%H%M)" >> "$GITHUB_ENV"
+          echo "tag=orchard-$BOARD-v$(date -u +%Y%m%d.%H%M)" >> "$GITHUB_ENV"
       - run: |
           python3 tools/make-image.py "$BOARD" builds image --layer orchard/platform-apple-armv7.tar.gz --build "$tag" \
             --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag"
           sudo bash tests/image-test.sh image orchard/install-tools-armv7.tar.gz
       - if: inputs.publish
-        run: gh release create "$tag" image/* --title "Android for $BOARD, $(date -u +%F)" --notes "The app, Install Android, downloads this by itself."
+        run: gh release create "$tag" image/* --title "Android for $BOARD, $(date -u +%F)" --prerelease \
+               --notes "For the stock Orchard tool: orchard install https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/index.toml"

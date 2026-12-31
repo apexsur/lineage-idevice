@@ -29,8 +29,8 @@ class Finish(unittest.TestCase):
             (r / f).write_bytes(f.encode())
         for name, uuid in (('old', OLD), ('ios', IOS.lower())):
             (r / f'boot/loader/entries/{name}.conf').write_text(f'title {name}\nlinux /{name}/linux\noptions root=PARTUUID={uuid} rw\n')
-        self.firmware = self.bundle({'mixin.json': b'{"private": ["lib/firmware/apple/cal.bin", "lib/firmware/own/modem/a.mbn"], "n": {}}',
-                                     'lib/firmware/own/modem/a.mbn': b'modem',
+        self.firmware = self.bundle({'mixin.json': b'{"private": ["lib/firmware/apple/cal.bin", "lib/firmware/apple/mav5/a.mbn"], "n": {}}',
+                                     'lib/firmware/apple/mav5/a.mbn': b'modem',
                                      'lib/firmware/apple/cal.bin': b'secret', 'lib/firmware/brcm/wifi.bin': b'wifi'})
 
     def tearDown(self):
@@ -57,7 +57,7 @@ class Finish(unittest.TestCase):
         for key, value in change.items():
             plan[key] = {**plan.get(key, {}), **value}
         (r / 'run/orchard/plan.json').write_text(json.dumps(plan, indent=indent))
-        done = subprocess.run([*SHELL, str(HERE / 'image/finish.sh'), 'install_device.py', 'finish', str(r / 'run/orchard/plan.json')],
+        done = subprocess.run([*SHELL, str(HERE / 'image/finish.sh'), str(r / 'run/orchard/plan.json')],
                               env={**os.environ, 'ROOT': str(r)}, capture_output=True, text=True)
         self.log = done.stderr
         return done.returncode, [json.loads(line) for line in done.stdout.splitlines()]
@@ -80,7 +80,7 @@ class Finish(unittest.TestCase):
         cal, wifi = r / 'usr/lib/firmware/apple/cal.bin', r / 'usr/lib/firmware/brcm/wifi.bin'
         modem = r / 'android/data/vendor/modem/a.mbn'
         self.assertEqual((modem.read_bytes(), modem.stat().st_mode & 0o777, modem.parent.stat().st_mode & 0o777), (b'modem', 0o600, 0o700))
-        self.assertFalse((r / 'usr/lib/firmware/own').exists())
+        self.assertFalse((r / 'usr/lib/firmware/apple/mav5').exists())
         self.assertEqual(self.properties(), {'persist.sys.usb.config': 'none'})
         self.assertFalse((r / 'android/data/misc/adb').exists())
         self.assertEqual((cal.read_bytes(), cal.stat().st_mode & 0o777, wifi.stat().st_mode & 0o777), (b'secret', 0o600, 0o644))

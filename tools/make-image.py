@@ -72,7 +72,7 @@ def busybox_of(layer):
 def tree(p, folder, stage, busybox):
     """The files of the partition. /boot, /proc and the others are only places to mount on."""
     boot = p['boot']
-    for d in ('android/data', 'boot', 'dev', 'proc', 'run', 'sys', 'etc/orchard', 'usr/bin', 'usr/lib/firmware'):
+    for d in ('android/data', 'boot', 'dev', 'proc', 'run', 'sys', 'etc/orchard', 'usr/bin', 'usr/lib/firmware', 'usr/lib/orchard'):
         (stage / d).mkdir(parents=True)
     for link in ('bin', 'sbin', 'lib'):
         (stage / link).symlink_to('usr/lib' if link == 'lib' else 'usr/bin')
@@ -86,10 +86,9 @@ def tree(p, folder, stage, busybox):
     (stage / 'usr/bin/busybox').write_bytes(busybox)
     for a in APPLETS:
         (stage / 'usr/bin' / a).symlink_to('busybox')
-    shutil.copy(HERE / 'image/finish.sh', stage / 'usr/bin/python3')
-    shutil.copy(HERE / 'image/init.sh', stage / 'usr/bin/init')
-    for f in ('busybox', 'python3', 'init'):
-        (stage / 'usr/bin' / f).chmod(0o755)
+    shutil.copy(HERE / 'image/finish.sh', stage / 'usr/lib/orchard/finish')
+    for f in ('usr/bin/busybox', 'usr/lib/orchard/finish'):
+        (stage / f).chmod(0o755)
     (stage / 'etc/os-release').write_text(f'ID=android\nNAME="Android"\nVERSION_ID={p["android"]}\nPRETTY_NAME="{title(p)}"\n')
     (stage / 'etc/orchard/release.json').write_text(json.dumps({'distro': 'android', 'version': p['version'], 'board': p['board']}) + '\n')
     (stage / 'usr/lib/firmware/README').write_text('The installer puts Apple\'s firmware here, from their own download.\n')
@@ -177,7 +176,7 @@ def main():
     maps = o.output / 'root.map.json'
     maps.write_text(json.dumps({'format': 1, 'block_size': BLOCK, 'blocks': total, 'restored_bytes': restored, 'ranges': ranges}))
     manifest = o.output / 'release-armv7.toml'
-    manifest.write_text(f'''schema = 2
+    manifest.write_text(f'''schema = 3
 kind = "orchard.install"
 distro = "android"
 name = {json.dumps(title(p))}
@@ -188,6 +187,8 @@ boards = {json.dumps([o.board])}
 
 [install]
 base = "none"
+account = false
+access = "adb"
 minimum_bytes = {restored + (1 << 30)}
 recommended_bytes = {restored + (4 << 30)}
 

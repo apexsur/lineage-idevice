@@ -1,15 +1,15 @@
 #!/usr/bin/busybox sh
 # shellcheck shell=dash
 # The last step of an install, on the device. Orchard's install system writes our disk image,
-# mounts it and runs `python3 /run/orchard/install_device.py finish PLAN` inside it. That is for a
-# Linux; Android has no Python, no account and brings its own kernel, so this file is what the
-# image calls python3. It speaks the same events on stdout (orchard's docs/install-protocol.md):
-# Apple's firmware in, old boot entries out, our boot entry written by Orchard's boot-entries.
+# mounts it and runs this in it as /usr/lib/orchard/finish PLAN (orchard's docs/install-protocol.md,
+# "A system that finishes itself"): Apple's firmware and the phone's own modem files in, USB
+# debugging as chosen, old boot entries out, our boot entry written by Orchard's boot-entries.
+# It may run twice on the same root.
 set -eu
 [ -n "${ROOT:-}" ] || export PATH=/usr/bin
 R=${ROOT:-}                             # only for tests
-[ "${2:-}" = finish ] && [ -r "${3:-}" ] || { echo "Android has no Python." >&2; exit 127; }
-plan=$3
+[ -r "${1:-}" ] || { echo "usage: finish PLAN" >&2; exit 64; }
+plan=$1
 die() { trap - EXIT; printf '{"event": "error", "code": "%s", "detail": "%s"}\n' "$1" "$2"; exit 1; }
 done_step() { printf '{"event": "step", "step": "%s", "state": "done"%s}\n' "$1" "${2:-}"; }
 trap '[ $? = 0 ] || printf "{\"event\": \"error\", \"code\": \"unexpected\", \"detail\": \"see finish.log\"}\n"' EXIT
@@ -78,15 +78,15 @@ if [ -n "$bundle" ] && [ "$bundle" != null ]; then
         flat "$work/mixin.json" | sed -n "s/^private\.[0-9]*$tab//p" | while read -r f; do chmod 0600 "$work/$f"; done
     fi
     [ -n "$R" ] || chown -R 0:0 "$work"
-    # What the app copied from this phone's iOS goes where Android's programs look for it
-    if [ -d "$work/lib/firmware/own/modem" ]; then
+    # What the installer copied from this phone's iOS goes where Android's programs look for it
+    if [ -d "$work/lib/firmware/apple/mav5" ]; then
         to=$R/android/data/vendor/modem
         mkdir -p "$to"; chmod 0771 "$R/android/data" "$R/android/data/vendor"; chmod 0700 "$to"
-        mv -f "$work/lib/firmware/own/modem"/* "$to/"; chmod 0600 "$to"/*
+        mv -f "$work/lib/firmware/apple/mav5"/* "$to/"; chmod 0600 "$to"/*
     fi
-    rm -rf "$work/lib/firmware/own"
+    rm -rf "$work/lib/firmware/apple/mav5"
     cp -Rp "$work/lib/firmware/." "$R/usr/lib/firmware/"
-    rm -f "$bundle"
+    rm -rf "$work"
     done_step firmware
 fi
 
