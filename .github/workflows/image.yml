@@ -25,5 +25,6 @@ jobs:
             --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag"
           sudo bash tests/image-test.sh image orchard/install-tools-armv7.tar.gz
       - if: inputs.publish
-        run: gh release create "$tag" image/* --title "Android for $BOARD, $(date -u +%F)" --prerelease \
-               --notes "For the stock Orchard tool: orchard install https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/index.toml"
+        run: |
+          gh release create "$tag" image/* --title "Android for $BOARD, $(date -u +%F)" --prerelease \
+            --notes "For the stock Orchard tool: orchard install https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/index.toml"
